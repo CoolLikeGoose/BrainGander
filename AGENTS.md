@@ -24,7 +24,8 @@ Each rule has its reason next to it; keep the reason when editing.
 - **Step limit.** Every run carries a step limit (default 10,000,000, configurable) so loops end. Reaching it is an error state.
 - **Errors are a final machine state.** The machine halts with the offending instruction and a short message. Step back remains available after an error.
 - **Step journal.** Each step appends a small record (previous instruction position, pointer, cell index with its old value, input and output flags) to a ring buffer (default 10,000 records). Step back applies a record in reverse. The journal holds old values, so step back works in every memory mode (saturating arithmetic and `,` cannot be undone arithmetically).
-- **Compile-time errors.** Unmatched brackets fail at compile time with the position of the bracket.
+- **Compile-time errors.** Unmatched brackets fail at compile time with the position of the bracket. Compilation returns a result with a list of errors (no exception), so the editor can underline all of them.
+- **Halted or errored machine.** `Step()` changes nothing and returns the current status.
 
 ### Memory
 
@@ -40,12 +41,14 @@ Tests pass explicit `MemoryOptions` with tiny tapes (8 to 16 cells) so boundarie
 
 ### Input and output
 
-- Input comes from a prefilled buffer first. When it runs out, the machine pauses and asks for more. End of input writes 0 by default (configurable).
+- Input comes from a prefilled buffer first. When it runs out, an interactive run pauses and asks for more; a non-interactive run (tasks, tests) stores the end-of-input value, 0 by default (configurable).
+- The core works with numbers only. Text adapters (input field, text output) convert between text and numbers. v1 supports ASCII (0 to 127); UTF-8 is a possible later setting. The encoding is always chosen explicitly, never taken from the system locale.
+- `.` passes the full cell value to `IOutput`; each output (text panel, picture) decides how to show it.
 - Input and output go through `IInput` and `IOutput`, so console, IDE, and task checker plug into the same core.
 
 ## Workflow
 
-Work in this order; each step ends on its criterion.
+Work in this order; each step ends on its criterion. Behavior of the core is specified in `docs/core-test-spec.md`; read it before writing or changing core tests.
 
 1. **Red.** New behaviour starts as a failing test. The author approves the test cases before any implementation. Done when the test fails for the expected reason.
 2. **Green.** Implement until the whole suite passes. Done when every test is green.
@@ -57,6 +60,7 @@ Work in this order; each step ends on its criterion.
 - MVVM. Views contain no logic; view models run without WPF.
 - The tape view binds to a window of about 32 cells around the pointer; the full collection stays in the core.
 - Execution runs on a timer or a background task; the UI thread stays free.
+- After an error the UI disables forward stepping; step back stays enabled.
 - v1 has the animated run mode with several speeds.
 - Layout is fixed: collapsible left panel (recent projects, memory settings), editor in the center, tape at the bottom, input and output on the right, debugger-style icon buttons on top.
 - Theme: retro amber. Colors, fonts, and sizes come from theme resource dictionaries; views reference theme keys. Reference mockups: FigCraft file `Thoghts.figcraft`, page `Mockups`, frame `v2`.

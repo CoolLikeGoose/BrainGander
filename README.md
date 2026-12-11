@@ -2,6 +2,8 @@
 
 A retro-styled WPF IDE for [Brainfuck](https://en.wikipedia.org/wiki/Brainfuck) with animated execution, step-by-step debugging (including stepping back), and a task-based learning track.
 
+*Gander*: a male goose, and also "a look" (as in "take a gander"). Brain + gander: a look at the brain.
+
 > **Status: early development.** The design and plan are done; the implementation is just starting. Nothing here is usable yet.
 
 ## About this project
