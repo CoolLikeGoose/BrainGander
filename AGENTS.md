@@ -24,6 +24,7 @@ Each rule has its reason next to it; keep the reason when editing.
 - **Step limit.** Every run carries a step limit (default 10,000,000, configurable) so loops end. Reaching it is an error state.
 - **Errors are a final machine state.** The machine halts with the offending instruction and a short message. Step back remains available after an error.
 - **Step journal.** Each step appends a small record (previous instruction position, pointer, cell index with its old value, input and output flags) to a ring buffer (default 10,000 records). Step back applies a record in reverse. The journal holds old values, so step back works in every memory mode (saturating arithmetic and `,` cannot be undone arithmetically).
+- **Jump targets.** `JumpTarget` is the instruction index of the matching bracket. A taken jump (in either direction) continues with the instruction after that bracket.
 - **Compile-time errors.** Unmatched brackets fail at compile time with the position of the bracket. Compilation returns a result with a list of errors (no exception), so the editor can underline all of them.
 - **Halted or errored machine.** `Step()` changes nothing and returns the current status.
 
@@ -53,7 +54,12 @@ Work in this order; each step ends on its criterion. Behavior of the core is spe
 1. **Red.** New behaviour starts as a failing test. The author approves the test cases before any implementation. Done when the test fails for the expected reason.
 2. **Green.** Implement until the whole suite passes. Done when every test is green.
 3. **Report.** Summarize the diff in plain words: what changed and why. Done when the author can explain each changed file.
-4. **Log.** Record notable mistakes and corrections in `docs/ai-log.md` (date, what went wrong, what fixed it). Done when the entry exists.
+4. **Log.** When the author corrects a mistake of the agent, the agent adds an entry to `docs/ai-log.md` in the format at the top of that file: what went wrong and what the author changed. Entries cover author corrections only; the agent writes nothing there about its own finished work. Done when the entry exists and the author has read it.
+
+## Code conventions
+
+- Comments explain why something is done; working notes and reasoning stay out of the code.
+- Placeholders for unfinished behavior throw `NotImplementedException` with a message naming the section that implements it.
 
 ## App conventions
 

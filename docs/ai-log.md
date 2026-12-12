@@ -1,6 +1,6 @@
 # AI log
 
-A running record of where AI helped and where it went wrong in this project, and what I did about it.
+A running record of where AI helped and where it went wrong in this project, and what I did about it. 
 
 Entry format:
 
