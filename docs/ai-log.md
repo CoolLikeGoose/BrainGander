@@ -20,4 +20,10 @@ Entry format:
 - How I noticed: Author review.
 - What I did: Fixed tests to expect Halted after the last command, made ITape required in the constructor with safe defaults for IInput/IOutput, and changed ITape methods to return TapeStatus.
 
+## 2026-12-12: Red phase for section 3 had a test that could never pass
+- Tool: Junie
+- Task: Red phase for section 3 (loops)
+- What happened: Case 3.6 set cell 0 to 4 and also ran a program that sets it to 4, so a correct implementation would have produced 16 instead of 8. Case 3.4 kept a dead first machine, and two tests changed the tape in the middle of a run. The report did not say whether existing tests were changed, although I had asked.
+- How I noticed: I traced the expected values by hand for each test
+- What I did: replaced the test file with a corrected version prepared in a chat review
 ---

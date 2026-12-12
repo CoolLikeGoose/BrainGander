@@ -78,8 +78,17 @@ public class BfMachine
                 }
                 break;
             case BfCommand.JumpForward:
+                if (Tape.GetCurrentValue() == 0)
+                {
+                    InstructionIndex = instruction.JumpTarget;
+                }
+                break;
             case BfCommand.JumpBackward:
-                throw new System.NotImplementedException("Execution arrives with section 3");
+                if (Tape.GetCurrentValue() != 0)
+                {
+                    InstructionIndex = instruction.JumpTarget;
+                }
+                break;
         }
 
         if (tapeStatus != TapeStatus.Ok)
