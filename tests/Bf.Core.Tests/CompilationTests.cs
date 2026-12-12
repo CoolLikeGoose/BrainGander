@@ -13,7 +13,7 @@ public class CompilationTests
         Assert.True(result.Success);
         Assert.Empty(result.Instructions);
         
-        var machine = new BfMachine(result);
+        var machine = new BfMachine(result, new StubTape());
         machine.Step();
         Assert.Equal(RuntimeStatus.Halted, machine.Status);
     }
@@ -25,7 +25,7 @@ public class CompilationTests
         Assert.True(result.Success);
         Assert.Empty(result.Instructions);
         
-        var machine = new BfMachine(result);
+        var machine = new BfMachine(result, new StubTape());
         machine.Step();
         Assert.Equal(RuntimeStatus.Halted, machine.Status);
     }
@@ -123,7 +123,7 @@ public class CompilationTests
     {
         var result = BfCompiler.Compile("[");
         Assert.False(result.Success);
-        Assert.Throws<System.ArgumentException>(() => new BfMachine(result));
+        Assert.Throws<System.ArgumentException>(() => new BfMachine(result, new StubTape()));
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public class CompilationTests
     }
 
     [Fact]
-    public void ErrorOrder_UnmatchedCloseThenOpen()
+    public void Error_UnmatchedCloseBracket()
     {
         var result = BfCompiler.Compile("[]]");
         Assert.False(result.Success);
@@ -165,22 +165,16 @@ public class CompilationTests
     }
 
     [Fact]
-    public void ErrorOrder_MultipleOpen()
+    public void Error_MultipleOpenBrackets()
     {
         var result = BfCompiler.Compile("[[");
         Assert.False(result.Success);
         Assert.Equal(2, result.Errors.Count);
         // Should be sorted by position: 0 then 1
         Assert.Equal(0, result.Errors[0].Position);
+        Assert.Equal(CompileErrorKind.UnmatchedOpenBracket, result.Errors[0].Kind);
         Assert.Equal(1, result.Errors[1].Position);
+        Assert.Equal(CompileErrorKind.UnmatchedOpenBracket, result.Errors[1].Kind);
     }
     
-    [Fact]
-    public void NonEmptyProgram_Step_ThrowsNotImplemented()
-    {
-        var result = BfCompiler.Compile("+");
-        var machine = new BfMachine(result);
-        var ex = Assert.Throws<System.NotImplementedException>(() => machine.Step());
-        Assert.Equal("Execution arrives with section 2", ex.Message);
-    }
 }
