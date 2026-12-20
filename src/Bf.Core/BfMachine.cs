@@ -10,17 +10,31 @@ public enum RuntimeStatus
     Error
 }
 
+public enum RuntimeErrorKind
+{
+    StepLimitExceeded,
+    Overflow,
+    Underflow,
+    PointerOutOfBounds
+}
+
+public record RuntimeError(RuntimeErrorKind Kind, int InstructionIndex);
+
 public class BfMachine
 {
+    public const long DefaultStepLimit = 10_000_000;
+
     private readonly IReadOnlyList<Instruction> _instructions;
     private readonly IInput _input;
     private readonly IOutput _output;
+    private readonly long _stepLimit;
 
     public BfMachine(
         CompileResult compileResult,
         ITape tape,
         IInput? input = null,
-        IOutput? output = null)
+        IOutput? output = null,
+        long stepLimit = DefaultStepLimit)
     {
         if (!compileResult.Success)
         {
@@ -30,12 +44,14 @@ public class BfMachine
         Tape = tape;
         _input = input ?? new EmptyInput();
         _output = output ?? new DiscardingOutput();
+        _stepLimit = stepLimit;
     }
 
     public RuntimeStatus Status { get; private set; } = RuntimeStatus.Running;
     public int InstructionIndex { get; private set; } = 0;
     public int StepCount { get; private set; } = 0;
     public ITape Tape { get; }
+    public RuntimeError? Error { get; private set; }
 
     public RuntimeStatus Step()
     {
@@ -44,6 +60,13 @@ public class BfMachine
         if (InstructionIndex >= _instructions.Count)
         {
             Status = RuntimeStatus.Halted;
+            return Status;
+        }
+
+        if (StepCount >= _stepLimit)
+        {
+            Status = RuntimeStatus.Error;
+            Error = new RuntimeError(RuntimeErrorKind.StepLimitExceeded, InstructionIndex);
             return Status;
         }
 
@@ -93,7 +116,15 @@ public class BfMachine
 
         if (tapeStatus != TapeStatus.Ok)
         {
-            throw new System.NotImplementedException("Execution arrives with sections 4 and 5");
+            Status = RuntimeStatus.Error;
+            Error = new RuntimeError(tapeStatus switch
+            {
+                TapeStatus.Overflow => RuntimeErrorKind.Overflow,
+                TapeStatus.Underflow => RuntimeErrorKind.Underflow,
+                TapeStatus.OutOfBounds => RuntimeErrorKind.PointerOutOfBounds,
+                _ => throw new System.InvalidOperationException($"Unknown tape status: {tapeStatus}")
+            }, InstructionIndex);
+            return Status;
         }
 
         InstructionIndex++;
