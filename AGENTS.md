@@ -22,7 +22,7 @@ Each rule has its reason next to it; keep the reason when editing.
 - **One command, one step.** `Step()` executes exactly one source command. The visualization shows every command, so commands stay unfused.
 - **Deterministic.** Same code, input, and `MemoryOptions` produce the same result every run.
 - **Step limit.** Every run carries a step limit (default 10,000,000, configurable) so loops end. Reaching it is an error state.
-- **Errors are a final machine state.** The machine halts with the offending instruction and a short message. Step back remains available after an error.
+- **Errors are a final machine state.** The machine halts with the offending instruction and a short message. Step back remains available after an error. A step that ends in an error is not counted and changes nothing. The step limit is checked before a step runs, so a program that needs exactly the limit still halts normally. The error is a `RuntimeError(Kind, InstructionIndex)` exposed by the machine.
 - **Step journal.** Each step appends a small record (previous instruction position, pointer, cell index with its old value, input and output flags) to a ring buffer (default 10,000 records). Step back applies a record in reverse. The journal holds old values, so step back works in every memory mode (saturating arithmetic and `,` cannot be undone arithmetically).
 - **Jump targets.** `JumpTarget` is the instruction index of the matching bracket. A taken jump (in either direction) continues with the instruction after that bracket.
 - **Compile-time errors.** Unmatched brackets fail at compile time with the position of the bracket. Compilation returns a result with a list of errors (no exception), so the editor can underline all of them.
@@ -37,7 +37,7 @@ Each rule has its reason next to it; keep the reason when editing.
 - overflow: wrap, saturate, or error
 - tape: fixed, growing, or circular
 
-On a non-circular tape, a pointer outside the bounds is a runtime error. Memory sits behind `ITape`; each mode is its own implementation.
+Cells are unsigned. Values written into a cell (`,`) follow the same overflow mode as `+` and `-`. On a non-circular tape, a pointer outside the bounds is a runtime error. Memory sits behind `ITape`; each mode is its own implementation.
 Tests pass explicit `MemoryOptions` with tiny tapes (8 to 16 cells) so boundaries are easy to hit.
 
 ### Input and output

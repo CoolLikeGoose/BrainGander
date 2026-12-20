@@ -48,7 +48,7 @@ Conventions:
 | 3.7 | Nested loops | Inner loop runs fully for each outer iteration (product of counts) |
 | 3.8 | `++++++++[>++++++++<-]>+.` | Outputs the value 65 |
 | 3.9 | Well-known Hello World program | Outputs `Hello World!` plus newline. Use a program verified against another interpreter |
-| 3.10 | `+[]` | Never halts on its own; ends with `StepLimitExceeded` (see 7.1) |
+| 3.10 | `+[]` | Covered by 7.1 |
 
 ## 4. Cell arithmetic
 
@@ -82,6 +82,16 @@ Other widths:
 | 4.9 | 32-bit wrap: max value, then `+` | 0 |
 | 4.10 | `.` on a cell wider than 8 bits | `IOutput` receives the full value; showing it is up to the output |
 
+Writing a value into a cell (`SetCurrentValue`, used by `,`) follows the same overflow mode as arithmetic. Cells are unsigned.
+
+| # | Case | Expectation |
+|---|------|-------------|
+| 4.11 | 8-bit wrap, write 300 | Cell holds 44 |
+| 4.12 | 8-bit saturate, write 300 | Cell holds 255 |
+| 4.13 | 8-bit error, write 300 | `TapeStatus.Overflow`, cell unchanged |
+| 4.14 | 8-bit, write -1 | wrap: 255; saturate: 0; error: `TapeStatus.Underflow`, cell unchanged |
+| 4.15 | Machine with a real tape in error mode, `,` with input 300 | `Error(Overflow)` at that instruction, step not counted |
+
 ## 5. Tape
 
 | # | Case | Expectation |
@@ -109,10 +119,12 @@ Other widths:
 
 | # | Case | Expectation |
 |---|------|-------------|
-| 7.1 | Limit of 100, endless loop | `Error(StepLimitExceeded)` after exactly 100 steps |
+| 7.1 | Limit of 100, endless loop `+[]` | `Error(StepLimitExceeded)`; step count is exactly 100; the error points at the instruction that would have run next |
 | 7.2 | Any error | Status is final: further `Step()` does not change the state |
 | 7.3 | Error details | Error carries its kind and the instruction position |
-| 7.4 | Default limit | 10,000,000 |
+| 7.4 | Default limit | `BfMachine.DefaultStepLimit` is 10,000,000 |
+| 7.5 | Program that needs exactly N steps, limit N | `Halted`, not an error (the limit is checked before a step runs) |
+| 7.6 | Tape reports Overflow, Underflow, or OutOfBounds | Error with the matching kind (`Overflow`, `Underflow`, `PointerOutOfBounds`) at that instruction; the failed step is not counted and the tape stays unchanged |
 
 ## 8. Step journal and step back
 

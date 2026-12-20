@@ -26,4 +26,11 @@ Entry format:
 - What happened: Case 3.6 set cell 0 to 4 and also ran a program that sets it to 4, so a correct implementation would have produced 16 instead of 8. Case 3.4 kept a dead first machine, and two tests changed the tape in the middle of a run. The report did not say whether existing tests were changed, although I had asked.
 - How I noticed: I traced the expected values by hand for each test
 - What I did: replaced the test file with a corrected version prepared in a chat review
+
+## 2026-12-12: Red phase for section 7 expected the wrong error position
+- Tool: Junie
+- Task: Red phase for section 7 (step limit and errors)
+- What happened: Test 7.1 expected the limit error at instruction 1. The agent traced the program with the old rule "a jump lands on the bracket", which contradicts AGENTS.md and its own implementation, so a correct machine would give 2. Test 7.4 only compared a constant and left dead code behind, 7.5 used a one-command program that passes without a limit, and 7.6 packed three scenarios into one test.
+- How I noticed: I traced every test by hand against the jump convention
+- What I did: replaced the test file with a corrected version prepared in a chat review
 ---
