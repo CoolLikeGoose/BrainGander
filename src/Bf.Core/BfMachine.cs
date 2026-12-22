@@ -93,7 +93,7 @@ public class BfMachine
             case BfCommand.Input:
                 if (_input.TryRead(out long val))
                 {
-                    Tape.SetCurrentValue(val);
+                    tapeStatus = Tape.SetCurrentValue(val);
                 }
                 else
                 {

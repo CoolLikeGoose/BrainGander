@@ -6,7 +6,7 @@ public interface ITape
 {
     int Pointer { get; }
     long GetCurrentValue();
-    void SetCurrentValue(long value);
+    TapeStatus SetCurrentValue(long value);
     TapeStatus Increment();
     TapeStatus Decrement();
     TapeStatus MoveRight();

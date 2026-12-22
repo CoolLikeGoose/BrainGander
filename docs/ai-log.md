@@ -33,4 +33,10 @@ Entry format:
 - What happened: Test 7.1 expected the limit error at instruction 1. The agent traced the program with the old rule "a jump lands on the bracket", which contradicts AGENTS.md and its own implementation, so a correct machine would give 2. Test 7.4 only compared a constant and left dead code behind, 7.5 used a one-command program that passes without a limit, and 7.6 packed three scenarios into one test.
 - How I noticed: I traced every test by hand against the jump convention
 - What I did: replaced the test file with a corrected version prepared in a chat review
----
+## 2026-12-22: Section 4 passed review, but missed boundaries and left a messy SimpleTape
+- Tool: Junie
+- Task: Red and green phases for section 4 (cell arithmetic)
+- What happened: The red-phase tests had correct values but only probed the extreme points (255 + 1, 0 - 1), not the edges that must stay valid (254 + 1, writing 255, writing 256), and test 4.15 did not check the error position. The green SimpleTape passed every test, but it kept an unused parameter, duplicated the wrap logic in two branches, and silently returned Ok for an unknown overflow mode. The report said "Notes: None" and left out the assumptions and the git status I had asked for.
+- How I noticed: reading the tests and the code, tracing the values by hand
+- What I did: added boundary tests and the missing assertions, and replaced the arithmetic with one Store path that throws on an unknown mode
+

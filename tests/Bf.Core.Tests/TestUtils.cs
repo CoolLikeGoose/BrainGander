@@ -19,7 +19,11 @@ public class StubTape : ITape
     }
 
     public long GetCurrentValue() => Cells[Pointer];
-    public void SetCurrentValue(long value) => Cells[Pointer] = value;
+    public TapeStatus SetCurrentValue(long value)
+    {
+        Cells[Pointer] = value;
+        return TapeStatus.Ok;
+    }
 
     public TapeStatus Increment()
     {
